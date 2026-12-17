@@ -1,0 +1,25 @@
+# Every install goes through the `shared` CodeArtifact repository (`registry=` in .npmrc), so a
+# job needs a token before its first `pnpm install`. This assumes the GitHubOIDC role in the
+# account that owns the CodeArtifact domain and writes the token to the user ~/.npmrc, keyed by
+# the registry URL, where pnpm reads it, and to CODEARTIFACT_AUTH_TOKEN. The token is masked
+# before it is written anywhere.
+name: Log in to CodeArtifact
+description: Write a token for the shared CodeArtifact npm repository to ~/.npmrc.
+runs:
+  using: composite
+  steps:
+    - uses: VerticeOne/github-reusable-workflows/actions/configure-aws-credentials@main
+      with:
+        aws-account-id: "956888343153"
+        role-name: GitHubOIDC
+        aws-region: eu-west-1
+    - name: Write the CodeArtifact token to ~/.npmrc
+      shell: bash
+      run: |
+        set -euo pipefail
+        token=$(aws codeartifact get-authorization-token --domain vertice --domain-owner 956888343153 \
+          --region eu-west-1 --query authorizationToken --output text)
+        [[ -n "$token" ]] || { echo "::error::Empty CodeArtifact token"; exit 1; }
+        echo "::add-mask::$token"
+        printf '//vertice-956888343153.d.codeartifact.eu-west-1.amazonaws.com/npm/shared/:_authToken=%s\n' "$token" >> "$HOME/.npmrc"
+        echo "CODEARTIFACT_AUTH_TOKEN=$token" >> "$GITHUB_ENV"

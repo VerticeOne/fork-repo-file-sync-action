@@ -634,9 +634,16 @@ Issues and PRs are very welcome!
 
 The actual source code of this library is in the `src` folder.
 
-- run `yarn lint` or `npm run lint` to run eslint.
-- run `yarn start` or `npm run start` to run the Action locally.
-- run `yarn build` or `npm run build` to produce a production version of [repo-file-sync-action](https://github.com/BetaHuhn/repo-file-sync-action) in the `dist` folder.
+Packages come only from the `shared` CodeArtifact repository (`.npmrc`), and pnpm installs only versions published at least 7 days ago (`minimumReleaseAge` in `pnpm-workspace.yaml`). Log in, then install:
+
+```bash
+aws codeartifact login --tool npm --domain vertice --domain-owner 956888343153 --region eu-west-1 --repository shared
+corepack pnpm install --frozen-lockfile
+```
+
+- run `corepack pnpm run lint` to run eslint.
+- run `corepack pnpm start` to run the Action locally.
+- run `corepack pnpm run build` to produce a production version of [repo-file-sync-action](https://github.com/BetaHuhn/repo-file-sync-action) in the `dist` folder.
 
 ## ❔ About
 
