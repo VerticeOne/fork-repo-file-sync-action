@@ -1,0 +1,16 @@
+# Supply-chain age gate (ASH-1026): only install versions published at least 7 days ago,
+# except our own internal packages.
+minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  - '@verticeone/*'
+  - '@vertice-fe/*'
+  - '@vertice-ui/*'
+  - '@vertice-client/*'
+
+# The release workflow runs semantic-release with the plugins from @betahuhn/config
+# (release.config.cjs). They are its dependencies, not ours, so they are hoisted to
+# node_modules where semantic-release resolves plugins from the project directory.
+publicHoistPattern:
+  - semantic-release
+  - '@semantic-release/*'
+  - semantic-release-gitmoji
