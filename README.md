@@ -634,9 +634,20 @@ Issues and PRs are very welcome!
 
 The actual source code of this library is in the `src` folder.
 
-- run `yarn lint` or `npm run lint` to run eslint.
-- run `yarn start` or `npm run start` to run the Action locally.
-- run `yarn build` or `npm run build` to produce a production version of [repo-file-sync-action](https://github.com/BetaHuhn/repo-file-sync-action) in the `dist` folder.
+Packages come only from the `shared` CodeArtifact repository (`.npmrc`), and pnpm installs only versions published at least 7 days ago (`minimumReleaseAge` in `pnpm-workspace.yaml`). `.npmrc` reads the token from `CODEARTIFACT_AUTH_TOKEN`; export it, then install:
+
+```bash
+export CODEARTIFACT_AUTH_TOKEN=$(aws codeartifact get-authorization-token --domain vertice --domain-owner 956888343153 --region eu-west-1 --query authorizationToken --output text)
+export COREPACK_NPM_REGISTRY=https://vertice-956888343153.d.codeartifact.eu-west-1.amazonaws.com/npm/shared
+export COREPACK_NPM_TOKEN=$CODEARTIFACT_AUTH_TOKEN
+corepack pnpm install --frozen-lockfile
+```
+
+The two `COREPACK_*` variables make corepack fetch pnpm itself from CodeArtifact too; it ignores `.npmrc`. Use Node.js 22.23+ or 24.12+: older corepack (before 0.34.1) fails here with a 401 or 404, and Node 25 and later don't include corepack.
+
+- run `corepack pnpm run lint` to run eslint.
+- run `corepack pnpm start` to run the Action locally.
+- run `corepack pnpm run build` to produce a production version of [repo-file-sync-action](https://github.com/BetaHuhn/repo-file-sync-action) in the `dist` folder.
 
 ## ❔ About
 
