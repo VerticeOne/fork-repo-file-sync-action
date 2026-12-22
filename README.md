@@ -634,10 +634,10 @@ Issues and PRs are very welcome!
 
 The actual source code of this library is in the `src` folder.
 
-Packages come only from the `shared` CodeArtifact repository (`.npmrc`), and pnpm installs only versions published at least 7 days ago (`minimumReleaseAge` in `pnpm-workspace.yaml`). Log in, then install:
+Packages come only from the `shared` CodeArtifact repository (`.npmrc`), and pnpm installs only versions published at least 7 days ago (`minimumReleaseAge` in `pnpm-workspace.yaml`). `.npmrc` reads the token from `CODEARTIFACT_AUTH_TOKEN`; export it, then install:
 
 ```bash
-aws codeartifact login --tool npm --domain vertice --domain-owner 956888343153 --region eu-west-1 --repository shared
+export CODEARTIFACT_AUTH_TOKEN=$(aws codeartifact get-authorization-token --domain vertice --domain-owner 956888343153 --region eu-west-1 --query authorizationToken --output text)
 corepack pnpm install --frozen-lockfile
 ```
 
