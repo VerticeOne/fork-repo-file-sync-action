@@ -1,9 +1,10 @@
 # Every install goes through the `shared` CodeArtifact repository, and .npmrc reads the token from
 # CODEARTIFACT_AUTH_TOKEN, so a job needs it before its first `pnpm install`. This assumes the
-# GitHubOIDC role in the account that owns the CodeArtifact domain and exports the token, masked,
-# to the rest of the job.
+# GitHubOIDC role in the account that owns the CodeArtifact domain, exports the token, masked, to the
+# rest of the job, and then clears the AWS credentials so that later steps don't get them.
+# Corepack ignores .npmrc, so the COREPACK_* variables make it fetch pnpm from CodeArtifact too.
 name: Log in to CodeArtifact
-description: Export CODEARTIFACT_AUTH_TOKEN for the shared CodeArtifact npm repository.
+description: Export a token for the shared CodeArtifact npm repository.
 runs:
   using: composite
   steps:
@@ -20,4 +21,11 @@ runs:
           --region eu-west-1 --query authorizationToken --output text)
         [[ -n "$token" ]] || { echo "::error::Empty CodeArtifact token"; exit 1; }
         echo "::add-mask::$token"
-        echo "CODEARTIFACT_AUTH_TOKEN=$token" >> "$GITHUB_ENV"
+        {
+          echo "CODEARTIFACT_AUTH_TOKEN=$token"
+          echo "COREPACK_NPM_TOKEN=$token"
+          echo "COREPACK_NPM_REGISTRY=https://vertice-956888343153.d.codeartifact.eu-west-1.amazonaws.com/npm/shared"
+          echo "AWS_ACCESS_KEY_ID="
+          echo "AWS_SECRET_ACCESS_KEY="
+          echo "AWS_SESSION_TOKEN="
+        } >> "$GITHUB_ENV"
